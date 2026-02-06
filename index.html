@@ -1,0 +1,2462 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Guardias - EMCC Las Tunas</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2c3e50;
+            --accent-color: #e74c3c;
+            --success-color: #2ecc71;
+            --warning-color: #f39c12;
+            --info-color: #1abc9c;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            min-height: 100vh;
+            overflow-x: auto;
+        }
+        
+        .navbar {
+            background-color: var(--secondary-color);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .navbar-brand {
+            font-weight: bold;
+            color: white !important;
+        }
+        
+        .nav-link {
+            color: rgba(255, 255, 255, 0.8) !important;
+            transition: color 0.3s;
+            cursor: pointer;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            color: white !important;
+        }
+        
+        .main-container {
+            padding: 20px;
+            max-width: 100%;
+            margin: 0 auto;
+        }
+        
+        .card {
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            border: none;
+            background: white;
+        }
+        
+        .card-header {
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 10px 10px 0 0 !important;
+            font-weight: bold;
+            padding: 15px;
+        }
+        
+        .card-header.approved {
+            background-color: var(--success-color);
+        }
+        
+        .card-header.unlocked {
+            background-color: var(--warning-color);
+        }
+        
+        .card-body {
+            padding: 20px;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+            border-color: #2980b9;
+        }
+        
+        .btn-danger {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+        
+        .btn-danger:hover {
+            background-color: #c0392b;
+            border-color: #c0392b;
+        }
+        
+        .btn-success {
+            background-color: var(--success-color);
+            border-color: var(--success-color);
+        }
+        
+        .btn-warning {
+            background-color: var(--warning-color);
+            border-color: var(--warning-color);
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            max-width: 100%;
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+        }
+        
+        .guardia-table {
+            width: 100%;
+            min-width: 1400px;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+        
+        .guardia-table th {
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 12px 8px;
+            text-align: center;
+            font-weight: bold;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        .guardia-table td {
+            vertical-align: top;
+            border: 1px solid #ddd;
+            padding: 8px;
+            min-width: 160px;
+            height: 200px;
+        }
+        
+        .day-cell {
+            background-color: white;
+            transition: background-color 0.3s;
+            position: relative;
+        }
+        
+        .day-cell:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .day-cell.approved {
+            opacity: 0.9;
+        }
+        
+        .day-cell.unlocked {
+            background-color: #fff9e6;
+        }
+        
+        .weekend {
+            background-color: #f2f2f2;
+        }
+        
+        .day-number {
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 8px;
+            color: var(--secondary-color);
+            text-align: center;
+            padding: 5px;
+            background: rgba(52, 152, 219, 0.1);
+            border-radius: 5px;
+        }
+        
+        .guardia-item {
+            padding: 4px 6px;
+            margin: 3px 0;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s;
+        }
+        
+        .guardia-item:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .guardia-item.approved {
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
+        
+        .guardia-item.approved:hover {
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .guardia-item.unlocked {
+            background-color: rgba(243, 156, 18, 0.1);
+            border-left-color: var(--warning-color);
+        }
+        
+        .guardia-og {
+            background-color: rgba(52, 152, 219, 0.2);
+            border-left: 3px solid #3498db;
+        }
+        
+        .guardia-aog {
+            background-color: rgba(26, 188, 156, 0.2);
+            border-left: 3px solid #1abc9c;
+        }
+        
+        .guardia-refuerzo {
+            background-color: rgba(241, 196, 15, 0.2);
+            border-left: 3px solid #f1c40f;
+        }
+        
+        .guardia-enfermera {
+            background-color: rgba(231, 76, 60, 0.2);
+            border-left: 3px solid #e74c3c;
+        }
+        
+        .guardia-chofer {
+            background-color: rgba(155, 89, 182, 0.2);
+            border-left: 3px solid #9b59b6;
+        }
+        
+        .guardia-docente {
+            background-color: rgba(46, 204, 113, 0.2);
+            border-left: 3px solid #2ecc71;
+        }
+        
+        .guardia-servicio {
+            background-color: rgba(52, 73, 94, 0.2);
+            border-left: 3px solid #34495e;
+        }
+        
+        .guardia-label {
+            font-weight: bold;
+            font-size: 0.75rem;
+            color: var(--secondary-color);
+            margin-right: 5px;
+        }
+        
+        .guardia-item.filtered-out {
+            display: none !important;
+        }
+        
+        .person-select {
+            position: absolute;
+            z-index: 1000;
+            background-color: white;
+            border: 2px solid var(--primary-color);
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            max-height: 300px; // MODIFICACIÓN (MULTISELECCIÓN): Aumentado para dar espacio al botón
+            overflow-y: auto;
+            width: 250px;
+            padding: 10px;
+        }
+        
+        // MODIFICACIÓN (MULTISELECCIÓN): Estilos para las opciones con checkbox
+        .person-option-checkbox {
+            display: flex;
+            align-items: center;
+            padding: 8px 5px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+        
+        .person-option-checkbox:hover {
+            background-color: #e9ecef;
+        }
+        
+        .person-option-checkbox input[type="checkbox"] {
+            margin-right: 10px;
+        }
+        
+        .person-option { // Mantenido para las opciones no multiselección
+            padding: 8px 12px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+        
+        .person-option:hover {
+            background-color: #e9ecef;
+        }
+        
+        .person-option.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background-color: #f8d7da;
+        }
+        
+        .person-option.disabled:hover {
+            background-color: #f8d7da;
+        }
+        
+        .group-select {
+            position: absolute;
+            z-index: 1001;
+            background-color: white;
+            border: 2px solid var(--primary-color);
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            width: 200px;
+            padding: 10px;
+        }
+        
+        .group-option {
+            padding: 10px 15px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .group-option:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .login-container {
+            max-width: 450px;
+            margin: 100px auto;
+            padding: 40px;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .login-logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .login-logo i {
+            font-size: 4rem;
+            color: var(--primary-color);
+        }
+        
+        .login-title {
+            text-align: center;
+            margin-bottom: 25px;
+            color: var(--secondary-color);
+            font-size: 1.5rem;
+        }
+        
+        .month-navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .month-display {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--secondary-color);
+        }
+        
+        .personnel-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .personnel-item {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background-color 0.2s;
+        }
+        
+        .personnel-item:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 2000;
+            display: none;
+            max-width: 350px;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        .incident-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 10px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        
+        .incident-date {
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .incident-person {
+            color: var(--secondary-color);
+            font-weight: 500;
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease-in;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .full-screen-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 100;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            font-size: 1.2rem;
+        }
+        
+        .filter-section {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .change-log {
+            max-height: 400px;
+            overflow-y: auto;
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        
+        .change-item {
+            padding: 12px;
+            margin-bottom: 10px;
+            background-color: white;
+            border-radius: 6px;
+            border-left: 4px solid var(--primary-color);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        
+        .change-date {
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+        
+        .change-description {
+            margin-top: 5px;
+        }
+        
+        .badge-category {
+            font-size: 0.7rem;
+            padding: 3px 6px;
+        }
+        
+        .filter-info {
+            background-color: #e3f2fd;
+            border-left: 4px solid var(--primary-color);
+            padding: 10px 15px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            display: none;
+        }
+        
+        .filter-info.active {
+            display: block;
+        }
+        
+        .approval-status {
+            background-color: #fff3cd;
+            border-left: 4px solid var(--warning-color);
+            padding: 10px 15px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            display: none;
+        }
+        
+        .approval-status.approved {
+            background-color: #d4edda;
+            border-left-color: var(--success-color);
+        }
+        
+        .approval-status.unlocked {
+            background-color: #fff3cd;
+            border-left-color: var(--warning-color);
+        }
+        
+        .approval-status.active {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .approval-status i {
+            font-size: 1.2rem;
+            margin-right: 10px;
+        }
+        
+        .change-request-modal .modal-content {
+            border-radius: 10px;
+        }
+        
+        .change-request-item {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            background-color: #f8f9fa;
+        }
+        
+        @media (max-width: 768px) {
+            .guardia-table {
+                font-size: 0.8rem;
+            }
+            
+            .guardia-table td {
+                min-width: 120px;
+                height: 180px;
+            }
+            
+            .main-container {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Barra de navegación -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <i class="bi bi-calendar-check"></i> Sistema de Guardias - EMCC Las Tunas
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" data-tab="guardias">
+                            <i class="bi bi-calendar3"></i> Guardias
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-tab="personal">
+                            <i class="bi bi-people"></i> Personal
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-tab="incidencias">
+                            <i class="bi bi-exclamation-triangle"></i> Incidencias
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-tab="cambios">
+                            <i class="bi bi-clock-history"></i> Registro de Cambios
+                        </a>
+                    </li>
+                    <li class="nav-item ms-3">
+                        <button class="btn btn-outline-light btn-sm" id="logoutBtn" style="display: none;">
+                            <i class="bi bi-box-arrow-right"></i> Cerrar Sesión
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Contenedor principal -->
+    <div class="main-container">
+        <!-- Pantalla de login -->
+        <div id="loginScreen" class="login-container">
+            <div class="login-logo">
+                <i class="bi bi-shield-lock"></i>
+            </div>
+            <h2 class="login-title">Iniciar Sesión</h2>
+            <form id="loginForm">
+                <div class="mb-3">
+                    <label for="username" class="form-label">Usuario</label>
+                    <input type="text" class="form-control" id="username" required>
+                </div>
+                <div class="mb-3">
+                    <label for="password" class="form-label">Contraseña</label>
+                    <input type="password" class="form-control" id="password" required>
+                </div>
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary">Iniciar Sesión</button>
+                </div>
+                <div class="mt-3 text-center">
+                    <a href="#" id="viewOnlyLink" class="text-decoration-none">Ver solo (sin editar)</a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Pantalla principal -->
+        <div id="mainScreen" style="display: none;">
+            <!-- Tab de Guardias -->
+            <div id="guardiasTab" class="tab-content active">
+                <div class="card" id="guardiaCard">
+                    <div class="card-header d-flex justify-content-between align-items-center flex-wrap">
+                        <span>Calendario de Guardias</span>
+                        <div class="mt-2 mt-md-0">
+                            <button class="btn btn-sm btn-warning me-2" id="unlockBtn" style="display: none;">
+                                <i class="bi bi-unlock"></i> Desbloquear Horario
+                            </button>
+                            <button class="btn btn-sm btn-success me-2" id="approveBtn" style="display: none;">
+                                <i class="bi bi-check-circle"></i> Aprobar Horario
+                            </button>
+                            <button class="btn btn-sm btn-warning me-2" id="requestChangeBtn" style="display: none;">
+                                <i class="bi bi-pencil-square"></i> Solicitar Cambio
+                            </button>
+                            <button class="btn btn-sm btn-secondary me-2" id="clearFilterBtn">
+                                <i class="bi bi-x-circle"></i> Limpiar Filtros
+                            </button>
+                            <button class="btn btn-sm btn-warning me-2" id="clearAllBtn" style="display: none;">
+                                <i class="bi bi-trash"></i> Limpiar Todo
+                            </button>
+                            <button class="btn btn-sm btn-success" id="saveBtn" style="display: none;">
+                                <i class="bi bi-save"></i> Guardar Cambios
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="approval-status" id="approvalStatus">
+                            <div>
+                                <i class="bi bi-info-circle"></i>
+                                <span id="approvalStatusText">El horario está pendiente de aprobación</span>
+                            </div>
+                        </div>
+                        
+                        <div class="filter-info" id="filterInfo">
+                            <i class="bi bi-funnel-fill"></i> <span id="filterText"></span>
+                        </div>
+                        
+                        <div class="month-navigation">
+                            <button class="btn btn-outline-secondary" id="prevMonthBtn">
+                                <i class="bi bi-chevron-left"></i> Mes Anterior
+                            </button>
+                            <div class="month-display" id="currentMonthDisplay"></div>
+                            <button class="btn btn-outline-secondary" id="nextMonthBtn">
+                                Mes Siguiente <i class="bi bi-chevron-right"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="filter-section">
+                            <div class="row g-3">
+                                <div class="col-md-3">
+                                    <label for="yearFilter" class="form-label">Año</label>
+                                    <select class="form-select" id="yearFilter">
+                                        <!-- Se llenará dinámicamente -->
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="monthFilter" class="form-label">Mes</label>
+                                    <select class="form-select" id="monthFilter">
+                                        <option value="">Todos los meses</option>
+                                        <option value="0">Enero</option>
+                                        <option value="1">Febrero</option>
+                                        <option value="2">Marzo</option>
+                                        <option value="3">Abril</option>
+                                        <option value="4">Mayo</option>
+                                        <option value="5">Junio</option>
+                                        <option value="6">Julio</option>
+                                        <option value="7">Agosto</option>
+                                        <option value="8">Septiembre</option>
+                                        <option value="9">Octubre</option>
+                                        <option value="10">Noviembre</option>
+                                        <option value="11">Diciembre</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="guardiaFilter" class="form-label">Tipo de Guardia</label>
+                                    <select class="form-select" id="guardiaFilter">
+                                        <option value="all">Todas</option>
+                                        <option value="og">OG</option>
+                                        <option value="aog">AOG</option>
+                                        <option value="refuerzo">Refuerzo CD</option>
+                                        <option value="enfermera">Enfermera</option>
+                                        <option value="chofer">Chofer</option>
+                                        <option value="docente">Guardia Docente</option>
+                                        <option value="servicio">Guardia Servicio</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3 d-flex align-items-end">
+                                    <button class="btn btn-primary w-100" id="filterBtn">
+                                        <i class="bi bi-funnel"></i> Aplicar Filtros
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="table-container">
+                            <table class="table table-bordered guardia-table" id="guardiaTable">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 100px;">Semana</th>
+                                        <th>Lunes</th>
+                                        <th>Martes</th>
+                                        <th>Miércoles</th>
+                                        <th>Jueves</th>
+                                        <th>Viernes</th>
+                                        <th>Sábado</th>
+                                        <th>Domingo</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="guardiaTableBody">
+                                    <!-- Se llenará dinámicamente -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab de Personal -->
+            <div id="personalTab" class="tab-content">
+                <div class="row">
+                    <div class="col-lg-6 mb-4">
+                        <div class="card">
+                            <div class="card-header">Agregar Personal</div>
+                            <div class="card-body">
+                                <form id="addPersonForm">
+                                    <div class="mb-3">
+                                        <label for="personName" class="form-label">Nombre Completo</label>
+                                        <input type="text" class="form-control" id="personName" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="personCategory" class="form-label">Categoría</label>
+                                        <select class="form-select" id="personCategory" required>
+                                            <option value="">Seleccionar...</option>
+                                            <option value="og">OG</option>
+                                            <option value="aog">AOG</option>
+                                            <option value="refuerzo">Refuerzo CD</option>
+                                            <option value="enfermera">Enfermera</option>
+                                            <option value="chofer">Chofer</option>
+                                            <option value="docente">Guardia Docente</option>
+                                            <option value="servicio">Guardia Servicio</option>
+                                        </select>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary" id="addPersonBtn" style="display: none;">
+                                        <i class="bi bi-plus-circle"></i> Agregar Personal
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 mb-4">
+                        <div class="card">
+                            <div class="card-header">Lista de Personal</div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <input type="text" class="form-control" id="searchPerson" placeholder="Buscar personal...">
+                                </div>
+                                <div class="personnel-list" id="personnelList">
+                                    <!-- Se llenará dinámicamente -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab de Incidencias -->
+            <div id="incidenciasTab" class="tab-content">
+                <div class="row">
+                    <div class="col-lg-6 mb-4">
+                        <div class="card">
+                            <div class="card-header">Reportar Incidencia</div>
+                            <div class="card-body">
+                                <form id="incidentForm">
+                                    <div class="mb-3">
+                                        <label for="incidentPerson" class="form-label">Nombre</label>
+                                        <select class="form-select" id="incidentPerson" required>
+                                            <option value="">Seleccionar...</option>
+                                            <!-- Se llenará dinámicamente -->
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="incidentDate" class="form-label">Fecha de la Guardia</label>
+                                        <input type="date" class="form-control" id="incidentDate" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="incidentReason" class="form-label">Motivo de la Incidencia</label>
+                                        <textarea class="form-control" id="incidentReason" rows="3" required></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-warning">
+                                        <i class="bi bi-exclamation-triangle"></i> Reportar Incidencia
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 mb-4">
+                        <div class="card">
+                            <div class="card-header">Lista de Incidencias</div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <input type="text" class="form-control" id="searchIncident" placeholder="Buscar incidencias...">
+                                </div>
+                                <div id="incidentsList">
+                                    <!-- Se llenará dinámicamente -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab de Registro de Cambios -->
+            <div id="cambiosTab" class="tab-content">
+                <div class="card">
+                    <div class="card-header">Registro de Cambios</div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <input type="text" class="form-control" id="searchChange" placeholder="Buscar cambios...">
+                        </div>
+                        <div class="change-log" id="changeLog">
+                            <!-- Se llenará dinámicamente -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para solicitar cambios -->
+    <div class="modal fade" id="changeRequestModal" tabindex="-1">
+        <div class="modal-dialog modal-lg change-request-modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="bi bi-pencil-square"></i> Solicitar Cambio de Guardia
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="changeRequestForm">
+                        <div class="mb-3">
+                            <label for="changeDate" class="form-label">Fecha de la Guardia</label>
+                            <input type="date" class="form-control" id="changeDate" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="changeType" class="form-label">Tipo de Guardia</label>
+                            <select class="form-select" id="changeType" required>
+                                <option value="">Seleccionar...</option>
+                                <option value="og">OG</option>
+                                <option value="aog">AOG</option>
+                                <option value="refuerzo">Refuerzo CD</option>
+                                <option value="enfermera">Enfermera</option>
+                                <option value="chofer">Chofer</option>
+                                <option value="docente">Guardia Docente</option>
+                                <option value="servicio">Guardia Servicio</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="currentPerson" class="form-label">Persona Actual</label>
+                            <input type="text" class="form-control" id="currentPerson" readonly>
+                        </div>
+                        <div class="mb-3">
+                            <label for="newPerson" class="form-label">Nueva Persona</label>
+                            <select class="form-select" id="newPerson" required>
+                                <option value="">Seleccionar...</option>
+                                <!-- Se llenará dinámicamente -->
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="changeReason" class="form-label">Motivo del Cambio</label>
+                            <textarea class="form-control" id="changeReason" rows="3" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-send"></i> Enviar Solicitud
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Botón de pantalla completa -->
+    <button class="btn btn-primary full-screen-btn" id="fullScreenBtn">
+        <i class="bi bi-fullscreen"></i>
+    </button>
+
+    <!-- Notificación -->
+    <div class="notification" id="notification"></div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Variables globales
+        let isAdmin = false;
+        let currentDate = new Date();
+        let currentMonth = currentDate.getMonth();
+        let currentYear = currentDate.getFullYear();
+        let guardiasData = {};
+        let personalData = [];
+        let incidentsData = [];
+        let changesData = [];
+        let isScheduleApproved = false;
+        let isScheduleUnlocked = false;
+        let activeFilters = {
+            year: null,
+            month: null,
+            guardiaType: 'all'
+        };
+        
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Iniciando aplicación...');
+            
+            // Cargar datos desde localStorage
+            loadDataFromStorage();
+            
+            // Configurar eventos
+            setupEventListeners();
+            
+            // Inicializar la vista
+            initializeView();
+            
+            console.log('Aplicación iniciada correctamente');
+        });
+        
+        // Configurar eventos
+        function setupEventListeners() {
+            // Login
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+            document.getElementById('viewOnlyLink').addEventListener('click', handleViewOnly);
+            document.getElementById('logoutBtn').addEventListener('click', handleLogout);
+            
+            // Navegación entre tabs
+            document.querySelectorAll('.nav-link[data-tab]').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const tabName = this.getAttribute('data-tab');
+                    showTab(tabName);
+                });
+            });
+            
+            // Navegación de meses
+            document.getElementById('prevMonthBtn').addEventListener('click', function() {
+                currentMonth--;
+                if (currentMonth < 0) {
+                    currentMonth = 11;
+                    currentYear--;
+                }
+                updateGuardiaTable();
+            });
+            
+            document.getElementById('nextMonthBtn').addEventListener('click', function() {
+                currentMonth++;
+                if (currentMonth > 11) {
+                    currentMonth = 0;
+                    currentYear++;
+                }
+                updateGuardiaTable();
+            });
+            
+            // Filtros
+            document.getElementById('filterBtn').addEventListener('click', applyFilters);
+            document.getElementById('clearFilterBtn').addEventListener('click', clearFilters);
+            
+            // Auto-aplicar filtros cuando cambian los selectores
+            document.getElementById('yearFilter').addEventListener('change', applyFilters);
+            document.getElementById('monthFilter').addEventListener('change', applyFilters);
+            document.getElementById('guardiaFilter').addEventListener('change', applyFilters);
+            
+            // Botones de aprobación, desbloqueo y cambios
+            document.getElementById('approveBtn').addEventListener('click', approveSchedule);
+            document.getElementById('unlockBtn').addEventListener('click', unlockSchedule);
+            document.getElementById('requestChangeBtn').addEventListener('click', showChangeRequestModal);
+            
+            // Formulario de solicitud de cambio
+            document.getElementById('changeRequestForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                submitChangeRequest();
+            });
+            
+            // Actualizar opciones de persona al cambiar tipo de guardia
+            document.getElementById('changeType').addEventListener('change', updateChangePersonOptions);
+            document.getElementById('changeDate').addEventListener('change', updateCurrentPersonDisplay);
+            
+            // Guardar cambios
+            document.getElementById('saveBtn').addEventListener('click', saveData);
+            
+            // Limpiar todo
+            document.getElementById('clearAllBtn').addEventListener('click', function() {
+                if (confirm('¿Está seguro de que desea eliminar todas las asignaciones de guardias? Esta acción no se puede deshacer.')) {
+                    clearAllGuardias();
+                }
+            });
+            
+            // Pantalla completa
+            document.getElementById('fullScreenBtn').addEventListener('click', toggleFullScreen);
+            
+            // Formulario de agregar personal
+            document.getElementById('addPersonForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                addPerson();
+            });
+            
+            // Búsqueda de personal
+            document.getElementById('searchPerson').addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase();
+                filterPersonnelList(searchTerm);
+            });
+            
+            // Formulario de incidencias
+            document.getElementById('incidentForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                addIncident();
+            });
+            
+            // Búsqueda de incidencias
+            document.getElementById('searchIncident').addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase();
+                filterIncidentsList(searchTerm);
+            });
+            
+            // Búsqueda de cambios
+            document.getElementById('searchChange').addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase();
+                filterChangesList(searchTerm);
+            });
+        }
+        
+        // Desbloquear horario
+        function unlockSchedule() {
+            if (confirm('¿Está seguro de que desea desbloquear el horario? Podrá realizar modificaciones directamente. Esta acción quedará registrada.')) {
+                isScheduleUnlocked = true;
+                updateApprovalStatus();
+                updateGuardiaTable();
+                
+                // Registrar el desbloqueo
+                const change = {
+                    date: new Date().toISOString(),
+                    guardiaDate: 'TODAS',
+                    type: 'SYSTEM',
+                    description: 'Horario desbloqueado para modificaciones',
+                    changeType: 'unlock'
+                };
+                
+                changesData.unshift(change);
+                
+                saveData();
+                showNotification('Horario desbloqueado correctamente', 'warning');
+            }
+        }
+        
+        // Aprobar horario
+        function approveSchedule() {
+            if (confirm('¿Está seguro de que desea aprobar este horario? Una vez aprobado, no podrá ser modificado directamente y solo se podrán hacer cambios mediante solicitudes.')) {
+                isScheduleApproved = true;
+                isScheduleUnlocked = false;
+                updateApprovalStatus();
+                updateGuardiaTable();
+                saveData();
+                showNotification('Horario aprobado correctamente', 'success');
+            }
+        }
+        
+        // Mostrar modal de solicitud de cambio
+        function showChangeRequestModal() {
+            const modal = new bootstrap.Modal(document.getElementById('changeRequestModal'));
+            modal.show();
+            
+            // Limpiar formulario
+            document.getElementById('changeRequestForm').reset();
+            document.getElementById('currentPerson').value = '';
+            document.getElementById('newPerson').innerHTML = '<option value="">Seleccionar...</option>';
+        }
+        
+        // Actualizar opciones de persona para cambios
+        function updateChangePersonOptions() {
+            const type = document.getElementById('changeType').value;
+            const date = document.getElementById('changeDate').value;
+            const select = document.getElementById('newPerson');
+            select.innerHTML = '<option value="">Seleccionar...</option>';
+            
+            if (type) {
+                let filteredPersonal = [];
+                if (type === 'servicio') {
+                    filteredPersonal = personalData.filter(person => 
+                        (person.category === 'servicio' || person.category === 'enfermera') && !hasIncidentOnDate(person.name, date)
+                    );
+                } else {
+                    filteredPersonal = personalData.filter(person => 
+                        person.category === type && !hasIncidentOnDate(person.name, date)
+                    );
+                }
+                
+                filteredPersonal.forEach(person => {
+                    const option = document.createElement('option');
+                    option.value = person.name;
+                    option.textContent = person.name;
+                    select.appendChild(option);
+                });
+            }
+        }
+        
+        // Actualizar display de persona actual
+        function updateCurrentPersonDisplay() {
+            const date = document.getElementById('changeDate').value;
+            const type = document.getElementById('changeType').value;
+            
+            if (date && type) {
+                const assignedPeople = getAssignedPeople(type, date);
+                const currentPersonInput = document.getElementById('currentPerson');
+                
+                if (assignedPeople.length > 0) {
+                    currentPersonInput.value = assignedPeople.join(', ');
+                } else {
+                    currentPersonInput.value = 'Sin asignar';
+                }
+            }
+        }
+        
+        // Enviar solicitud de cambio
+        function submitChangeRequest() {
+            const date = document.getElementById('changeDate').value;
+            const type = document.getElementById('changeType').value;
+            const newPerson = document.getElementById('newPerson').value;
+            const reason = document.getElementById('changeReason').value.trim();
+            
+            if (!date || !type || !newPerson || !reason) {
+                showNotification('Por favor, complete todos los campos', 'warning');
+                return;
+            }
+            
+            // Verificar si la persona tiene incidencia ese día
+            if (hasIncidentOnDate(newPerson, date)) {
+                showNotification('No se puede asignar a esta persona porque tiene una incidencia reportada para esa fecha', 'danger');
+                return;
+            }
+            
+            // Aplicar el cambio
+            assignPersonToGuardia(newPerson, type, date, type === 'docente' || type === 'servicio');
+            
+            // Registrar el cambio
+            const change = {
+                date: new Date().toISOString(),
+                guardiaDate: date,
+                type: type,
+                newPerson: newPerson,
+                reason: reason,
+                changeType: 'post_approval'
+            };
+            
+            changesData.unshift(change);
+            
+            // Cerrar modal
+            bootstrap.Modal.getInstance(document.getElementById('changeRequestModal')).hide();
+            
+            // Mostrar notificación
+            showNotification('Cambio realizado y registrado correctamente', 'success');
+            
+            // Actualizar tabla
+            updateGuardiaTable();
+        }
+        
+        // Actualizar estado de aprobación
+        function updateApprovalStatus() {
+            const statusDiv = document.getElementById('approvalStatus');
+            const statusText = document.getElementById('approvalStatusText');
+            const cardHeader = document.querySelector('#guardiaCard .card-header');
+            const approveBtn = document.getElementById('approveBtn');
+            const unlockBtn = document.getElementById('unlockBtn');
+            const requestChangeBtn = document.getElementById('requestChangeBtn');
+            
+            // Reset classes
+            statusDiv.className = 'approval-status';
+            cardHeader.className = 'card-header d-flex justify-content-between align-items-center flex-wrap';
+            
+            if (isScheduleUnlocked) {
+                // Estado desbloqueado
+                statusDiv.classList.add('unlocked', 'active');
+                statusText.textContent = 'El horario está desbloqueado para modificaciones';
+                cardHeader.classList.add('unlocked');
+                approveBtn.style.display = 'inline-block';
+                unlockBtn.style.display = 'none';
+                requestChangeBtn.style.display = 'none';
+            } else if (isScheduleApproved) {
+                // Estado aprobado
+                statusDiv.classList.add('approved', 'active');
+                statusText.textContent = 'El horario está aprobado y bloqueado';
+                cardHeader.classList.add('approved');
+                approveBtn.style.display = 'none';
+                
+                if (isAdmin) {
+                    unlockBtn.style.display = 'inline-block';
+                    requestChangeBtn.style.display = 'inline-block';
+                }
+            } else {
+                // Estado pendiente
+                statusDiv.classList.add('active');
+                statusText.textContent = 'El horario está pendiente de aprobación';
+                cardHeader.classList.remove('approved', 'unlocked');
+                unlockBtn.style.display = 'none';
+                requestChangeBtn.style.display = 'none';
+                
+                if (isAdmin) {
+                    approveBtn.style.display = 'inline-block';
+                }
+            }
+        }
+        
+        // Aplicar filtros
+        function applyFilters() {
+            const yearValue = document.getElementById('yearFilter').value;
+            const monthValue = document.getElementById('monthFilter').value;
+            const guardiaValue = document.getElementById('guardiaFilter').value;
+            
+            // Actualizar filtros activos
+            activeFilters.year = yearValue ? parseInt(yearValue) : null;
+            activeFilters.month = monthValue !== '' ? parseInt(monthValue) : null;
+            activeFilters.guardiaType = guardiaValue;
+            
+            // Actualizar año y mes actuales si se especificaron
+            if (activeFilters.year) {
+                currentYear = activeFilters.year;
+            }
+            if (activeFilters.month !== null) {
+                currentMonth = activeFilters.month;
+            }
+            
+            // Actualizar tabla
+            updateGuardiaTable();
+            
+            // Aplicar filtro visual de tipo de guardia
+            applyGuardiaTypeFilter();
+            
+            // Mostrar información del filtro
+            updateFilterInfo();
+            
+            // Actualizar selectores
+            document.getElementById('yearFilter').value = currentYear;
+            document.getElementById('monthFilter').value = activeFilters.month !== null ? activeFilters.month : '';
+            document.getElementById('guardiaFilter').value = activeFilters.guardiaType;
+            
+            showNotification('Filtros aplicados correctamente', 'success');
+        }
+        
+        // Aplicar filtro visual de tipo de guardia
+        function applyGuardiaTypeFilter() {
+            const allGuardiaItems = document.querySelectorAll('.guardia-item');
+            
+            allGuardiaItems.forEach(item => {
+                const guardiaType = item.dataset.type;
+                
+                if (activeFilters.guardiaType === 'all') {
+                    item.classList.remove('filtered-out');
+                } else if (guardiaType === activeFilters.guardiaType) {
+                    item.classList.remove('filtered-out');
+                } else {
+                    item.classList.add('filtered-out');
+                }
+            });
+        }
+        
+        // Limpiar filtros
+        function clearFilters() {
+            activeFilters = {
+                year: null,
+                month: null,
+                guardiaType: 'all'
+            };
+            
+            // Restablecer a fecha actual
+            currentDate = new Date();
+            currentMonth = currentDate.getMonth();
+            currentYear = currentDate.getFullYear();
+            
+            // Actualizar selectores
+            document.getElementById('yearFilter').value = currentYear;
+            document.getElementById('monthFilter').value = '';
+            document.getElementById('guardiaFilter').value = 'all';
+            
+            // Actualizar tabla
+            updateGuardiaTable();
+            
+            // Ocultar información del filtro
+            document.getElementById('filterInfo').classList.remove('active');
+            
+            showNotification('Filtros eliminados', 'info');
+        }
+        
+        // Actualizar información del filtro
+        function updateFilterInfo() {
+            const filterInfo = document.getElementById('filterInfo');
+            const filterText = document.getElementById('filterText');
+            
+            let filterDescription = [];
+            
+            if (activeFilters.year) {
+                filterDescription.push(`Año: ${activeFilters.year}`);
+            }
+            
+            if (activeFilters.month !== null) {
+                const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+                filterDescription.push(`Mes: ${monthNames[activeFilters.month]}`);
+            }
+            
+            if (activeFilters.guardiaType !== 'all') {
+                filterDescription.push(`Tipo: ${getCategoryLabel(activeFilters.guardiaType)}`);
+            }
+            
+            if (filterDescription.length > 0) {
+                filterText.textContent = 'Filtros activos: ' + filterDescription.join(' | ');
+                filterInfo.classList.add('active');
+            } else {
+                filterInfo.classList.remove('active');
+            }
+        }
+        
+        // Inicializar vista
+        function initializeView() {
+            // Llenar filtro de años
+            const yearFilter = document.getElementById('yearFilter');
+            const currentYear = new Date().getFullYear();
+            for (let i = currentYear - 2; i <= currentYear + 5; i++) {
+                const option = document.createElement('option');
+                option.value = i;
+                option.textContent = i;
+                if (i === currentYear) {
+                    option.selected = true;
+                }
+                yearFilter.appendChild(option);
+            }
+            
+            // Establecer mes actual
+            document.getElementById('monthFilter').value = currentMonth;
+            
+            // Mostrar pantalla de login
+            document.getElementById('loginScreen').style.display = 'block';
+            document.getElementById('mainScreen').style.display = 'none';
+        }
+        
+        // Manejar login
+        function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (username === 'administrador' && password === '971213') {
+                isAdmin = true;
+                showMainScreen();
+                showNotification('Sesión iniciada como administrador', 'success');
+            } else {
+                showNotification('Usuario o contraseña incorrectos', 'danger');
+            }
+        }
+        
+        // Manejar vista solo
+        function handleViewOnly(e) {
+            e.preventDefault();
+            isAdmin = false;
+            showMainScreen();
+            showNotification('Modo de solo lectura activado', 'info');
+        }
+        
+        // Manejar logout
+        function handleLogout() {
+            isAdmin = false;
+            document.getElementById('loginScreen').style.display = 'block';
+            document.getElementById('mainScreen').style.display = 'none';
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        }
+        
+        // Mostrar pantalla principal
+        function showMainScreen() {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('mainScreen').style.display = 'block';
+            
+            // Mostrar/ocultar botones de administrador
+            if (isAdmin) {
+                document.getElementById('addPersonBtn').style.display = 'block';
+                document.getElementById('clearAllBtn').style.display = 'block';
+                document.getElementById('saveBtn').style.display = 'block';
+            } else {
+                document.getElementById('addPersonBtn').style.display = 'none';
+                document.getElementById('clearAllBtn').style.display = 'none';
+                document.getElementById('saveBtn').style.display = 'none';
+            }
+            
+            // Actualizar estado de aprobación
+            updateApprovalStatus();
+            
+            // Actualizar vistas
+            updateGuardiaTable();
+            updatePersonnelList();
+            updateIncidentsList();
+            updateChangeLog();
+        }
+        
+        // Mostrar tab
+        function showTab(tabName) {
+            // Ocultar todos los tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Desactivar todos los enlaces de navegación
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            // Mostrar el tab seleccionado
+            const tabElement = document.getElementById(tabName + 'Tab');
+            if (tabElement) {
+                tabElement.classList.add('active');
+            }
+            
+            // Activar el enlace de navegación correspondiente
+            const navLink = document.querySelector(`.nav-link[data-tab="${tabName}"]`);
+            if (navLink) {
+                navLink.classList.add('active');
+            }
+            
+            // Actualizar contenido del tab si es necesario
+            if (tabName === 'personal') {
+                updatePersonnelList();
+            } else if (tabName === 'incidencias') {
+                updateIncidentsList();
+                updateIncidentPersonOptions();
+            } else if (tabName === 'cambios') {
+                updateChangeLog();
+            }
+        }
+        
+        // Actualizar tabla de guardias
+        function updateGuardiaTable() {
+            const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+            document.getElementById('currentMonthDisplay').textContent = `${monthNames[currentMonth]} ${currentYear}`;
+            
+            // Actualizar selectores de filtro
+            document.getElementById('yearFilter').value = currentYear;
+            document.getElementById('monthFilter').value = activeFilters.month !== null ? activeFilters.month : '';
+            
+            // Obtener el primer día del mes y el número de días
+            const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+            const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+            
+            // Ajustar firstDay para que lunes = 1, domingo = 7
+            const adjustedFirstDay = firstDay === 0 ? 7 : firstDay;
+            
+            // Limpiar tabla
+            const tableBody = document.getElementById('guardiaTableBody');
+            tableBody.innerHTML = '';
+            
+            // Crear filas para las semanas
+            let dayCounter = 1;
+            for (let week = 0; week < 6; week++) {
+                const row = document.createElement('tr');
+                
+                // Columna del número de semana
+                const weekCell = document.createElement('td');
+                weekCell.innerHTML = `<div class="text-center fw-bold">Semana ${week + 1}</div>`;
+                row.appendChild(weekCell);
+                
+                // Columnas para los días de la semana (lunes a domingo)
+                for (let dayOfWeek = 1; dayOfWeek <= 7; dayOfWeek++) {
+                    const dayCell = document.createElement('td');
+                    dayCell.className = 'day-cell';
+                    
+                    if (isScheduleApproved && !isScheduleUnlocked) {
+                        dayCell.classList.add('approved');
+                    } else if (isScheduleUnlocked) {
+                        dayCell.classList.add('unlocked');
+                    }
+                    
+                    // Determinar si es fin de semana
+                    if (dayOfWeek === 6 || dayOfWeek === 7) {
+                        dayCell.classList.add('weekend');
+                    }
+                    
+                    // Calcular el día del mes
+                    if ((week === 0 && dayOfWeek < adjustedFirstDay) || dayCounter > daysInMonth) {
+                        // Celda vacía
+                        dayCell.innerHTML = '&nbsp;';
+                    } else {
+                        // Contenido del día
+                        const dayDate = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(dayCounter).padStart(2, '0')}`;
+                        
+                        // Encabezado del día
+                        const dayHeader = document.createElement('div');
+                        dayHeader.className = 'day-number';
+                        dayHeader.textContent = dayCounter;
+                        dayCell.appendChild(dayHeader);
+                        
+                        // OG (diario)
+                        const ogDiv = createGuardiaDiv('og', dayDate);
+                        dayCell.appendChild(ogDiv);
+                        
+                        // AOG (diario)
+                        const aogDiv = createGuardiaDiv('aog', dayDate);
+                        dayCell.appendChild(aogDiv);
+                        
+                        // Refuerzo CD (domingos y miércoles)
+                        if (dayOfWeek === 3 || dayOfWeek === 7) {
+                            const refuerzoDiv = createGuardiaDiv('refuerzo', dayDate);
+                            dayCell.appendChild(refuerzoDiv);
+                        }
+                        
+                        // Enfermera (diario)
+                        const enfermeraDiv = createGuardiaDiv('enfermera', dayDate);
+                        dayCell.appendChild(enfermeraDiv);
+                        
+                        // Chofer (diario)
+                        const choferDiv = createGuardiaDiv('chofer', dayDate);
+                        dayCell.appendChild(choferDiv);
+                        
+                        // Guardia Docente
+                        const docenteDiv = createGuardiaDiv('docente', dayDate, true);
+                        dayCell.appendChild(docenteDiv);
+                        
+                        // Guardia Servicio
+                        const servicioDiv = createGuardiaDiv('servicio', dayDate, true);
+                        dayCell.appendChild(servicioDiv);
+                        
+                        dayCounter++;
+                    }
+                    
+                    row.appendChild(dayCell);
+                }
+                
+                tableBody.appendChild(row);
+                
+                // Si ya hemos mostrado todos los días del mes, salimos del bucle
+                if (dayCounter > daysInMonth) {
+                    break;
+                }
+            }
+            
+            // Aplicar filtro de tipo de guardia si está activo
+            if (activeFilters.guardiaType !== 'all') {
+                setTimeout(() => {
+                    applyGuardiaTypeFilter();
+                }, 100);
+            }
+        }
+        
+        // Obtener incidencias para una fecha específica
+        function getIncidentsForDate(date) {
+            return incidentsData.filter(incident => incident.date === date);
+        }
+        
+        // Verificar si una persona tiene incidencia en una fecha específica
+        function hasIncidentOnDate(personName, date) {
+            return incidentsData.some(incident => 
+                incident.date === date && incident.person === personName
+            );
+        }
+        
+        // Crear div para un tipo de guardia
+        function createGuardiaDiv(type, date, isMultiple = false) {
+            const div = document.createElement('div');
+            div.className = `guardia-item guardia-${type}`;
+            div.dataset.type = type;
+            div.dataset.date = date;
+            
+            if (isScheduleApproved && !isScheduleUnlocked) {
+                div.classList.add('approved');
+            } else if (isScheduleUnlocked) {
+                div.classList.add('unlocked');
+            }
+            
+            // Etiqueta del tipo de guardia
+            const label = document.createElement('span');
+            label.className = 'guardia-label';
+            
+            switch(type) {
+                case 'og':
+                    label.textContent = 'OG:';
+                    break;
+                case 'aog':
+                    label.textContent = 'AOG:';
+                    break;
+                case 'refuerzo':
+                    label.textContent = 'Refuerzo:';
+                    break;
+                case 'enfermera':
+                    label.textContent = 'Enfermera:';
+                    break;
+                case 'chofer':
+                    label.textContent = 'Chofer:';
+                    break;
+                case 'docente':
+                    label.textContent = 'Docente:';
+                    break;
+                case 'servicio':
+                    label.textContent = 'Servicio:';
+                    break;
+            }
+            
+            div.appendChild(label);
+            
+            // Contenedor de personas asignadas
+            const peopleContainer = document.createElement('span');
+            peopleContainer.className = 'people-container';
+            
+            // Obtener personas asignadas para esta fecha y tipo de guardia
+            const assignedPeople = getAssignedPeople(type, date);
+            
+            if (assignedPeople.length > 0) {
+                assignedPeople.forEach((person, index) => {
+                    const personSpan = document.createElement('span');
+                    personSpan.className = 'assigned-person';
+                    personSpan.textContent = person;
+                    peopleContainer.appendChild(personSpan);
+                    
+                    if (isMultiple && index < assignedPeople.length - 1) {
+                        peopleContainer.appendChild(document.createTextNode(', '));
+                    }
+                });
+            } else {
+                peopleContainer.textContent = 'Sin asignar';
+                peopleContainer.style.color = '#999';
+                peopleContainer.style.fontStyle = 'italic';
+            }
+            
+            div.appendChild(peopleContainer);
+            
+            // Si es administrador y puede editar, hacer clickeable para asignar personal
+            if (isAdmin && (!isScheduleApproved || isScheduleUnlocked)) {
+                div.addEventListener('click', function() {
+                    // Si es docente o servicio, mostramos el selector de grupo primero
+                    if (type === 'docente' || type === 'servicio') {
+                        showGroupSelect(this, date, isMultiple);
+                    } else {
+                        // Para los demás, el comportamiento es el mismo de antes
+                        showPersonSelect(this, type, date, isMultiple);
+                    }
+                });
+            }
+            
+            return div;
+        }
+        
+        // Nueva función para mostrar el selector de grupo
+        function showGroupSelect(element, date, isMultiple) {
+            // Cerrar cualquier selector existente
+            const existingSelect = document.querySelector('.group-select, .person-select');
+            if (existingSelect) {
+                existingSelect.remove();
+            }
+
+            const select = document.createElement('div');
+            select.className = 'group-select';
+
+            const docenteOption = document.createElement('div');
+            docenteOption.className = 'group-option';
+            docenteOption.textContent = 'Asignar Guardia Docente';
+            docenteOption.addEventListener('click', function() {
+                select.remove();
+                showPersonSelect(element, 'docente', date, isMultiple);
+            });
+            select.appendChild(docenteOption);
+
+            const servicioOption = document.createElement('div');
+            servicioOption.className = 'group-option';
+            servicioOption.textContent = 'Asignar Guardia Servicio';
+            servicioOption.addEventListener('click', function() {
+                select.remove();
+                showPersonSelect(element, 'servicio', date, isMultiple);
+            });
+            select.appendChild(servicioOption);
+            
+            // Posicionar selector
+            const rect = element.getBoundingClientRect();
+            select.style.top = `${rect.bottom + window.scrollY}px`;
+            select.style.left = `${rect.left + window.scrollX}px`;
+
+            // Ajustar posición si se sale de la pantalla
+            setTimeout(() => {
+                const selectRect = select.getBoundingClientRect();
+                if (selectRect.right > window.innerWidth) {
+                    select.style.left = `${window.innerWidth - selectRect.width - 10}px`;
+                }
+            }, 0);
+            
+            document.body.appendChild(select);
+
+            // Cerrar selector al hacer clic fuera
+            setTimeout(() => {
+                document.addEventListener('click', function closeSelect(e) {
+                    if (!select.contains(e.target) && e.target !== element) {
+                        select.remove();
+                        document.removeEventListener('click', closeSelect);
+                    }
+                });
+            }, 100);
+        }
+        
+        // Obtener personas asignadas para una fecha y tipo de guardia
+        function getAssignedPeople(type, date) {
+            if (!guardiasData[date] || !guardiasData[date][type]) {
+                return [];
+            }
+            return guardiasData[date][type];
+        }
+        
+        // MODIFICACIÓN (MULTISELECCIÓN): Función actualizada para soportar multiselección
+        function showPersonSelect(element, type, date, isMultiple) {
+            // Cerrar cualquier selector existente
+            const existingSelect = document.querySelector('.person-select');
+            if (existingSelect) {
+                existingSelect.remove();
+            }
+            
+            // Crear selector
+            const select = document.createElement('div');
+            select.className = 'person-select';
+            
+            // Campo de búsqueda
+            const searchInput = document.createElement('input');
+            searchInput.type = 'text';
+            searchInput.className = 'form-control form-control-sm mb-2';
+            searchInput.placeholder = 'Buscar por inicial...';
+            select.appendChild(searchInput);
+            
+            // Lista de personas
+            const list = document.createElement('div');
+            list.className = 'person-options';
+            
+            // Determinar si es multiselección
+            const isMultiSelect = (type === 'docente' || type === 'servicio');
+            
+            // Filtrar personal por categoría y por incidencias, con lógica especial para 'servicio'
+            let filteredPersonal = [];
+            if (type === 'servicio') {
+                // Incluir tanto 'servicio' como 'enfermera'
+                filteredPersonal = personalData.filter(person => 
+                    (person.category === 'servicio' || person.category === 'enfermera') && !hasIncidentOnDate(person.name, date)
+                );
+            } else {
+                // Lógica original para todos los demás tipos
+                filteredPersonal = personalData.filter(person => 
+                    person.category === type && !hasIncidentOnDate(person.name, date)
+                );
+            }
+
+            // Obtener asignaciones actuales para pre-marcar los checkboxes
+            const currentlyAssigned = getAssignedPeople(type, date);
+            
+            if (isMultiSelect) {
+                // MODIFICACIÓN (MULTISELECCIÓN): Crear opciones con checkbox
+                filteredPersonal.forEach(person => {
+                    const optionContainer = document.createElement('label');
+                    optionContainer.className = 'person-option-checkbox';
+                    
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.value = person.name;
+                    // Marcar si ya está asignado
+                    if (currentlyAssigned.includes(person.name)) {
+                        checkbox.checked = true;
+                    }
+
+                    const label = document.createElement('span');
+                    label.textContent = person.name;
+                    
+                    optionContainer.appendChild(checkbox);
+                    optionContainer.appendChild(label);
+                    list.appendChild(optionContainer);
+                });
+
+                // Botón de confirmación para multiselección
+                const confirmBtn = document.createElement('button');
+                confirmBtn.className = 'btn btn-primary btn-sm w-100 mt-2';
+                confirmBtn.textContent = 'Asignar Seleccionados';
+                confirmBtn.addEventListener('click', function() {
+                    const selectedCheckboxes = list.querySelectorAll('input[type="checkbox"]:checked');
+                    const selectedNames = Array.from(selectedCheckboxes).map(cb => cb.value);
+                    assignMultiplePeopleToGuardia(selectedNames, type, date);
+                    select.remove();
+                });
+                list.appendChild(confirmBtn);
+
+            } else {
+                // Comportamiento original para selección única
+                const clearOption = document.createElement('div');
+                clearOption.className = 'person-option';
+                clearOption.innerHTML = '<i class="bi bi-trash text-danger"></i> Eliminar asignación';
+                clearOption.addEventListener('click', function() {
+                    clearGuardiaAssignment(type, date);
+                    select.remove();
+                });
+                list.appendChild(clearOption);
+                
+                filteredPersonal.forEach(person => {
+                    const option = document.createElement('div');
+                    option.className = 'person-option';
+                    option.textContent = person.name;
+                    option.addEventListener('click', function() {
+                        assignPersonToGuardia(person.name, type, date, isMultiple);
+                        select.remove();
+                    });
+                    list.appendChild(option);
+                });
+            }
+            
+            // Agregar personas con incidencias como deshabilitadas
+            const allPersonalByCategory = personalData.filter(person => {
+                if (type === 'servicio') {
+                    return person.category === 'servicio' || person.category === 'enfermera';
+                } else {
+                    return person.category === type;
+                }
+            });
+
+            const disabledPeople = allPersonalByCategory.filter(person => 
+                hasIncidentOnDate(person.name, date)
+            );
+            
+            if (disabledPeople.length > 0) {
+                const separator = document.createElement('div');
+                separator.className = 'person-option disabled';
+                separator.innerHTML = '<hr><small class="text-muted">Personas con incidencias (no disponibles):</small>';
+                list.appendChild(separator);
+                
+                disabledPeople.forEach(person => {
+                    const option = document.createElement('div');
+                    option.className = 'person-option disabled';
+                    option.innerHTML = `${person.name} <i class="bi bi-exclamation-triangle-fill text-danger"></i>`;
+                    option.title = 'Tiene una incidencia reportada para esta fecha';
+                    list.appendChild(option);
+                });
+            }
+            
+            select.appendChild(list);
+            
+            // Posicionar selector cerca del elemento clickeado
+            const rect = element.getBoundingClientRect();
+            select.style.top = `${rect.bottom + window.scrollY}px`;
+            select.style.left = `${rect.left + window.scrollX}px`;
+            
+            // Ajustar posición si se sale de la pantalla
+            setTimeout(() => {
+                const selectRect = select.getBoundingClientRect();
+                if (selectRect.right > window.innerWidth) {
+                    select.style.left = `${window.innerWidth - selectRect.width - 10}px`;
+                }
+                if (selectRect.bottom > window.innerHeight) {
+                    select.style.top = `${rect.top + window.scrollY - selectRect.height}px`;
+                }
+            }, 0);
+            
+            // Agregar al DOM
+            document.body.appendChild(select);
+            
+            // Enfocar campo de búsqueda
+            searchInput.focus();
+            
+            // Filtrar opciones según la búsqueda
+            searchInput.addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase();
+                const options = list.querySelectorAll(isMultiSelect ? '.person-option-checkbox' : '.person-option:not(.disabled)');
+                
+                options.forEach(option => {
+                    const text = option.textContent.toLowerCase();
+                    if (text.startsWith(searchTerm)) {
+                        option.style.display = 'flex'; // 'flex' para los checkboxes
+                    } else {
+                        option.style.display = 'none';
+                    }
+                });
+            });
+            
+            // Cerrar selector al hacer clic fuera
+            setTimeout(() => {
+                document.addEventListener('click', function closeSelect(e) {
+                    if (!select.contains(e.target) && e.target !== element) {
+                        select.remove();
+                        document.removeEventListener('click', closeSelect);
+                    }
+                });
+            }, 100);
+        }
+        
+        // MODIFICACIÓN (MULTISELECCIÓN): Nueva función para asignar múltiples personas
+        function assignMultiplePeopleToGuardia(selectedNames, type, date) {
+            if (!guardiasData[date]) {
+                guardiasData[date] = {};
+            }
+            if (!guardiasData[date][type]) {
+                guardiasData[date][type] = [];
+            }
+
+            const currentAssignments = [...guardiasData[date][type]];
+            const newAssignments = new Set(selectedNames);
+
+            // Identificar personas añadidas y eliminadas para registrar cambios
+            const added = selectedNames.filter(name => !currentAssignments.includes(name));
+            const removed = currentAssignments.filter(name => !newAssignments.has(name));
+
+            // Actualizar la asignación
+            guardiasData[date][type] = selectedNames;
+
+            // Registrar cambios
+            if (!isScheduleApproved) {
+                added.forEach(person => addChange(date, type, null, person));
+                removed.forEach(person => addChange(date, type, person, null));
+            }
+            
+            updateGuardiaTable();
+            showNotification(`Asignación actualizada: ${added.length} añadidos, ${removed.length} eliminados.`, 'success');
+        }
+        
+        // Asignar persona a guardia (mantenida para los tipos que no son multiselección)
+        function assignPersonToGuardia(personName, type, date, isMultiple) {
+            // Verificar si la persona tiene incidencia ese día
+            if (hasIncidentOnDate(personName, date)) {
+                showNotification('No se puede asignar a esta persona porque tiene una incidencia reportada para esa fecha', 'danger');
+                return;
+            }
+            
+            // Inicializar estructura de datos si no existe
+            if (!guardiasData[date]) {
+                guardiasData[date] = {};
+            }
+            
+            if (!guardiasData[date][type]) {
+                guardiasData[date][type] = [];
+            }
+            
+            // Si no es múltiple, limpiar asignaciones anteriores
+            if (!isMultiple) {
+                const previousPerson = guardiasData[date][type][0];
+                guardiasData[date][type] = [personName];
+                
+                // Registrar cambio si no está aprobado
+                if (!isScheduleApproved && previousPerson && previousPerson !== personName) {
+                    addChange(date, type, previousPerson, personName);
+                }
+            } else {
+                // Si es múltiple, verificar si la persona ya está asignada
+                if (!guardiasData[date][type].includes(personName)) {
+                    // Limitar a 3 personas para guardias múltiples
+                    if (guardiasData[date][type].length < 3) {
+                        guardiasData[date][type].push(personName);
+                        
+                        // Registrar cambio si no está aprobado
+                        if (!isScheduleApproved) {
+                            addChange(date, type, null, personName);
+                        }
+                    } else {
+                        showNotification('No se pueden asignar más de 3 personas para este tipo de guardia', 'warning');
+                        return;
+                    }
+                } else {
+                    // Si ya está asignada, la eliminamos
+                    const index = guardiasData[date][type].indexOf(personName);
+                    guardiasData[date][type].splice(index, 1);
+                    
+                    // Registrar cambio si no está aprobado
+                    if (!isScheduleApproved) {
+                        addChange(date, type, personName, null);
+                    }
+                }
+            }
+            
+            // Actualizar tabla
+            updateGuardiaTable();
+            
+            // Mostrar notificación
+            showNotification('Asignación actualizada correctamente', 'success');
+        }
+        
+        // Limpiar asignación de guardia
+        function clearGuardiaAssignment(type, date) {
+            if (!guardiasData[date] || !guardiasData[date][type]) {
+                return;
+            }
+            
+            const previousPeople = [...guardiasData[date][type]];
+            guardiasData[date][type] = [];
+            
+            // Registrar cambios si no está aprobado
+            if (!isScheduleApproved) {
+                previousPeople.forEach(person => {
+                    addChange(date, type, person, null);
+                });
+            }
+            
+            // Actualizar tabla
+            updateGuardiaTable();
+            
+            // Mostrar notificación
+            showNotification('Asignación eliminada correctamente', 'success');
+        }
+        
+        // Limpiar todas las guardias
+        function clearAllGuardias() {
+            guardiasData = {};
+            updateGuardiaTable();
+            showNotification('Todas las asignaciones han sido eliminadas', 'success');
+        }
+        
+        // Agregar cambio al registro
+        function addChange(date, type, previousPerson, newPerson) {
+            const change = {
+                date: new Date().toISOString(),
+                guardiaDate: date,
+                type: type,
+                previousPerson: previousPerson,
+                newPerson: newPerson,
+                changeType: 'pre_approval'
+            };
+            
+            changesData.unshift(change);
+            
+            // Limitar el registro a 100 cambios
+            if (changesData.length > 100) {
+                changesData = changesData.slice(0, 100);
+            }
+        }
+        
+        // Actualizar lista de personal
+        function updatePersonnelList() {
+            const list = document.getElementById('personnelList');
+            list.innerHTML = '';
+            
+            if (personalData.length === 0) {
+                list.innerHTML = '<p class="text-muted text-center">No hay personal registrado</p>';
+                return;
+            }
+            
+            personalData.forEach(person => {
+                const item = document.createElement('div');
+                item.className = 'personnel-item';
+                
+                const info = document.createElement('div');
+                info.innerHTML = `
+                    <strong>${person.name}</strong>
+                    <div><small class="text-muted"><span class="badge badge-category bg-secondary">${getCategoryLabel(person.category)}</span></small></div>
+                `;
+                
+                const actions = document.createElement('div');
+                
+                if (isAdmin) {
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.className = 'btn btn-sm btn-danger';
+                    deleteBtn.innerHTML = '<i class="bi bi-trash"></i>';
+                    deleteBtn.addEventListener('click', function() {
+                        if (confirm(`¿Está seguro de que desea eliminar a ${person.name} del personal?`)) {
+                            deletePerson(person.id);
+                        }
+                    });
+                    actions.appendChild(deleteBtn);
+                }
+                
+                item.appendChild(info);
+                item.appendChild(actions);
+                list.appendChild(item);
+            });
+        }
+        
+        // Obtener etiqueta de categoría
+        function getCategoryLabel(category) {
+            switch(category) {
+                case 'og':
+                    return 'OG';
+                case 'aog':
+                    return 'AOG';
+                case 'refuerzo':
+                    return 'Refuerzo CD';
+                case 'enfermera':
+                    return 'Enfermera';
+                case 'chofer':
+                    return 'Chofer';
+                case 'docente':
+                    return 'Guardia Docente';
+                case 'servicio':
+                    return 'Guardia Servicio';
+                default:
+                    return 'Sin categoría';
+            }
+        }
+        
+        // Filtrar lista de personal
+        function filterPersonnelList(searchTerm) {
+            const items = document.querySelectorAll('.personnel-item');
+            
+            items.forEach(item => {
+                const name = item.querySelector('strong').textContent.toLowerCase();
+                if (name.includes(searchTerm)) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+        
+        // Agregar personal
+        function addPerson() {
+            const name = document.getElementById('personName').value.trim();
+            const category = document.getElementById('personCategory').value;
+            
+            if (!name || !category) {
+                showNotification('Por favor, complete todos los campos', 'warning');
+                return;
+            }
+            
+            // Verificar si la persona ya existe
+            if (personalData.some(person => person.name.toLowerCase() === name.toLowerCase())) {
+                showNotification('Esta persona ya está en la lista', 'warning');
+                return;
+            }
+            
+            // Agregar a la lista
+            const newPerson = {
+                id: Date.now().toString(),
+                name: name,
+                category: category
+            };
+            
+            personalData.push(newPerson);
+            
+            // Limpiar formulario
+            document.getElementById('personName').value = '';
+            document.getElementById('personCategory').value = '';
+            
+            // Actualizar lista
+            updatePersonnelList();
+            
+            // Mostrar notificación
+            showNotification('Personal agregado correctamente', 'success');
+        }
+        
+        // Eliminar personal
+        function deletePerson(id) {
+            const index = personalData.findIndex(person => person.id === id);
+            if (index !== -1) {
+                const personName = personalData[index].name;
+                personalData.splice(index, 1);
+                updatePersonnelList();
+                showNotification(`${personName} ha sido eliminado del personal`, 'success');
+            }
+        }
+        
+        // Actualizar lista de incidencias
+        function updateIncidentsList() {
+            const list = document.getElementById('incidentsList');
+            list.innerHTML = '';
+            
+            if (incidentsData.length === 0) {
+                list.innerHTML = '<p class="text-muted text-center">No hay incidencias reportadas</p>';
+                return;
+            }
+            
+            incidentsData.forEach(incident => {
+                const item = document.createElement('div');
+                item.className = 'incident-item';
+                
+                item.innerHTML = `
+                    <div class="incident-date"><i class="bi bi-calendar-event"></i> Fecha de guardia: ${incident.date}</div>
+                    <div class="incident-person"><i class="bi bi-person"></i> Reportado por: ${incident.person}</div>
+                    <div class="incident-reason mt-2"><i class="bi bi-chat-text"></i> ${incident.reason}</div>
+                    <div class="text-muted small mt-2"><i class="bi bi-clock"></i> Reportado el: ${new Date(incident.reportDate).toLocaleString()}</div>
+                `;
+                
+                list.appendChild(item);
+            });
+        }
+        
+        // Actualizar opciones de personal en formulario de incidencias
+        function updateIncidentPersonOptions() {
+            const select = document.getElementById('incidentPerson');
+            select.innerHTML = '<option value="">Seleccionar...</option>';
+            
+            personalData.forEach(person => {
+                const option = document.createElement('option');
+                option.value = person.name;
+                option.textContent = person.name;
+                select.appendChild(option);
+            });
+        }
+        
+        // Filtrar lista de incidencias
+        function filterIncidentsList(searchTerm) {
+            const items = document.querySelectorAll('.incident-item');
+            
+            items.forEach(item => {
+                const text = item.textContent.toLowerCase();
+                if (text.includes(searchTerm)) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+        
+        // Agregar incidencia
+        function addIncident() {
+            const person = document.getElementById('incidentPerson').value;
+            const date = document.getElementById('incidentDate').value;
+            const reason = document.getElementById('incidentReason').value.trim();
+            
+            if (!person || !date || !reason) {
+                showNotification('Por favor, complete todos los campos', 'warning');
+                return;
+            }
+            
+            // Agregar a la lista
+            const newIncident = {
+                person: person,
+                date: date,
+                reason: reason,
+                reportDate: new Date().toISOString()
+            };
+            
+            incidentsData.unshift(newIncident);
+            
+            // Limpiar formulario
+            document.getElementById('incidentPerson').value = '';
+            document.getElementById('incidentDate').value = '';
+            document.getElementById('incidentReason').value = '';
+            
+            // Actualizar lista
+            updateIncidentsList();
+            
+            // Actualizar tabla de guardias para reflejar cambios
+            updateGuardiaTable();
+            
+            // Mostrar notificación
+            showNotification('Incidencia reportada correctamente', 'success');
+        }
+        
+        // Actualizar registro de cambios
+        function updateChangeLog() {
+            const log = document.getElementById('changeLog');
+            log.innerHTML = '';
+            
+            if (changesData.length === 0) {
+                log.innerHTML = '<p class="text-muted text-center">No hay cambios registrados</p>';
+                return;
+            }
+            
+            changesData.forEach(change => {
+                const item = document.createElement('div');
+                item.className = 'change-item';
+                
+                let description = '';
+                if (change.previousPerson && change.newPerson) {
+                    description = `Cambio de ${change.previousPerson} a ${change.newPerson}`;
+                } else if (change.previousPerson && !change.newPerson) {
+                    description = `Eliminada asignación de ${change.previousPerson}`;
+                } else if (!change.previousPerson && change.newPerson) {
+                    description = `Asignado ${change.newPerson}`;
+                }
+                
+                // Agregar motivo si es un cambio post-aprobación
+                if (change.reason) {
+                    description += ` - Motivo: ${change.reason}`;
+                }
+                
+                const changeTypeLabel = change.changeType === 'post_approval' ? 
+                    '<span class="badge bg-warning">Post-aprobación</span>' : 
+                    change.changeType === 'unlock' ? 
+                    '<span class="badge bg-warning">Desbloqueo</span>' :
+                    change.changeType === 'unlock_edit' ? 
+                    '<span class="badge bg-warning">Edición desbloqueada</span>' :
+                    '<span class="badge bg-info">Pre-aprobación</span>';
+                
+                item.innerHTML = `
+                    <div class="change-date"><i class="bi bi-clock-history"></i> ${new Date(change.date).toLocaleString()}</div>
+                    <div class="change-description">
+                        <strong><span class="badge bg-primary">${getCategoryLabel(change.type)}</span> ${changeTypeLabel}</strong> - ${description}
+                        <div class="text-muted small mt-1"><i class="bi bi-calendar-check"></i> Fecha de guardia: ${change.guardiaDate}</div>
+                    </div>
+                `;
+                
+                log.appendChild(item);
+            });
+        }
+        
+        // Filtrar lista de cambios
+        function filterChangesList(searchTerm) {
+            const items = document.querySelectorAll('.change-item');
+            
+            items.forEach(item => {
+                const text = item.textContent.toLowerCase();
+                if (text.includes(searchTerm)) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+        
+        // Pantalla completa
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    showNotification(`Error al intentar activar pantalla completa: ${err.message}`, 'danger');
+                });
+            } else {
+                document.exitFullscreen();
+            }
+        }
+        
+        // Mostrar notificación
+        function showNotification(message, type = 'info') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = 'notification';
+            notification.style.backgroundColor = getNotificationColor(type);
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+        
+        // Obtener color de notificación
+        function getNotificationColor(type) {
+            switch(type) {
+                case 'success':
+                    return '#2ecc71';
+                case 'danger':
+                    return '#e74c3c';
+                case 'warning':
+                    return '#f39c12';
+                case 'info':
+                default:
+                    return '#3498db';
+            }
+        }
+        
+        // Guardar datos en localStorage
+        function saveData() {
+            try {
+                localStorage.setItem('emcc_guardias', JSON.stringify(guardiasData));
+                localStorage.setItem('emcc_personal', JSON.stringify(personalData));
+                localStorage.setItem('emcc_incidents', JSON.stringify(incidentsData));
+                localStorage.setItem('emcc_changes', JSON.stringify(changesData));
+                localStorage.setItem('emcc_approved', JSON.stringify(isScheduleApproved));
+                localStorage.setItem('emcc_unlocked', JSON.stringify(isScheduleUnlocked));
+                
+                showNotification('Datos guardados correctamente', 'success');
+            } catch (e) {
+                showNotification('Error al guardar los datos', 'danger');
+                console.error(e);
+            }
+        }
+        
+        // Cargar datos desde localStorage
+        function loadDataFromStorage() {
+            try {
+                const guardias = localStorage.getItem('emcc_guardias');
+                if (guardias) {
+                    guardiasData = JSON.parse(guardias);
+                }
+                
+                const personal = localStorage.getItem('emcc_personal');
+                if (personal) {
+                    personalData = JSON.parse(personal);
+                } else {
+                    // Cargar datos de ejemplo si no hay nada en localStorage
+                    loadSampleData();
+                }
+                
+                const incidents = localStorage.getItem('emcc_incidents');
+                if (incidents) {
+                    incidentsData = JSON.parse(incidents);
+                }
+                
+                const changes = localStorage.getItem('emcc_changes');
+                if (changes) {
+                    changesData = JSON.parse(changes);
+                }
+                
+                const approved = localStorage.getItem('emcc_approved');
+                if (approved) {
+                    isScheduleApproved = JSON.parse(approved);
+                }
+                
+                const unlocked = localStorage.getItem('emcc_unlocked');
+                if (unlocked) {
+                    isScheduleUnlocked = JSON.parse(unlocked);
+                }
+            } catch (e) {
+                console.error('Error cargando datos desde localStorage:', e);
+                loadSampleData();
+            }
+        }
+        
+        // Cargar datos de ejemplo (solo si no hay datos en localStorage)
+        function loadSampleData() {
+            personalData = [
+                { id: '1', name: 'Juan Pérez', category: 'og' },
+                { id: '2', name: 'María García', category: 'aog' },
+                { id: '3', name: 'Carlos Rodríguez', category: 'refuerzo' },
+                { id: '4', name: 'Ana Martínez', category: 'enfermera' },
+                { id: '5', name: 'Luis López', category: 'chofer' },
+                { id: '6', name: 'Sofía Hernández', category: 'docente' },
+                { id: '7', name: 'Pedro Díaz', category: 'docente' },
+                { id: '8', name: 'Laura Gómez', category: 'docente' },
+                { id: '9', name: 'Miguel Sánchez', category: 'servicio' },
+                { id: '10', name: 'Carmen Fernández', category: 'servicio' },
+                { id: '11', name: 'Javier Ruiz', category: 'servicio' }
+            ];
+        }
+    </script>
+</body>
+</html>
